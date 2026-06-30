@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block stlyesheetLink %}
+    <link rel="stylesheet" href="{% static 'simpleChatbot/style.css' %}">
+{% endblock %}
+
+{% block title %}
+    Simple Chatbot Demo
+{% endblock %}
+
+
+{% block content %}
+
+    <header id="simple-chatbot-header" class="simple-chatbot-header" style="display: block;">
+        <h1 class="simple-chatbot-title">Welcome to my Chatbot project!</h1>
+        <h3 class="simple-chatbot-subtitle" id="simple-chatbot-subtitle">
+            This chatbot illustrates the use of short-term and long-term memories, maintaining context in chat per thread, and storing chat in history.
+        </h3>
+    </header>
+
+    <div class="simple-chatbot-sidebar" id="simple-chatbot-sidebar">
+        <!-- javascript: chat history -->
+    </div>
+    
+    <div class="simple-chatbot-chat-group" id="simple-chatbot-chat-group">
+
+        <!-- Chat window -->
+        <div class="simple-chatbot-chat-window" id="simple-chatbot-chat-window">
+            <!-- javascript: user and GPT response chats -->
+        </div>
+
+        <!-- Chat input group -->
+        <div class="simple-chatbot-chat-input-group" id="simple-chatbot-chat-input-group">
+            <button class="simple-chatbot-new-chat" id="simple-chatbot-new-chat">New chat</button>
+            <textarea id="simple-chatbot-chat-input"></textarea>
+            <input type="file" name="" id="simple-chatbot-fileInput" multiple>
+            <button type="button" id="simple-chatbot-fileSelect">Upload file</button>
+            <button type="submit" id="simple-chatbot-chat-submit-button" class="simple-chatbot-chat-submit-button" disabled>Chat</button> <!-- Change this to "arrow.png" button -->
+        </div>
+    </div>
+
+    <script type="module" src="{% static 'simpleChatbot/app.js' %}"></script>
+
+{% endblock %}

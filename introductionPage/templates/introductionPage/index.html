@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}
+    Asyraf's Portfolio!
+{% endblock %}
+
+
+{% block content %}
+
+    <header class="portfolio-header">
+        <h1 class="roboto-welcome">Welcome to Asyraf Dzulfiqar's portfolio!</h1>
+        <h2>Below are projects initiated by myself to hone in on the skills with the use of recent AI technologies. Feel free to browse through and view each project in their own site if you wish!</h2>
+    </header>
+
+    <!-- project 1: Simple chatbot -->
+    <div class="simple-chatbot">
+        <!-- message window left -->
+        <div class="project-message-simple-chatbot">
+            <h3 class="message-title">Simple Chatbot</h3>
+            <p>This project kicked me off with how to integrate OpenAI's GPT models into a web browser with a simple chatbot project.</p>
+            <p>As an ordinary person who also uses ChatGPT for general purposes or coding answers, I wanted to learn to create a similar project just to understand how this technology is implemented on the web. </p>
+            <p>Through this simple self-directed project, I have learned how to stream responses from backend to frontend.</p>
+            <p>At the end of it, this simple project kicked off the ideation of the second project. </p>
+            <p>To illustrate the project, there has to be a way to interact with the OpenAI API in the backend, then present its responses to you. Thus, the frameworks learned along the way are FastAPI and Django.</p>
+            <p>This illustration only presents the simplest form of chatbot. To view its full potential, visit my <a href="{% url 'simpleChatbot:chatbot' %}">chatbot</a> page.</p>
+
+            <div class="skills-tags">
+                <span class="tag">Django</span>
+                <span class="tag">FastAPI</span>
+                <span class="tag">LangChain (OpenAI)</span>
+                <span class="tag">StreamingResponse</span>
+                <span class="tag">OpenAI</span>
+            </div>
+        </div>
+
+        <!-- chatbot example right -->
+        <div class="chatbot-example">
+
+            <!-- chat window -->
+            <div id="chat-bubbles" class="chat-bubbles">
+                <!-- javascript -->
+            </div>
+
+            <div class="chat-input-group">
+                <textarea id="chat-input"></textarea>
+                <button type="submit" id="chat-submit-button" disabled>Chat</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- project 2 -->
+
+    <script type="module" src="{% static 'introductionPage/app.js' %}"></script>
+    <script type="module" src=""></script>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %}
+    Video Analytics Demo
+{% endblock %}
+
+
+{% block content %}
+
+    <header class="va-header" id="va-header">
+        <h1 class="va-title">
+            Welcome to my video analytics demo!
+        </h1>
+        <h3 class="va-subtitle">
+            This site illustrates the use of visual-capable LLM to perform video analytics.
+        </h3>
+    </header>
+
+    <div class="simple-chatbot-chat-group" id="simple-chatbot-chat-group">
+
+        <!-- Chat window -->
+        <div class="simple-chatbot-chat-window" id="simple-chatbot-chat-window">
+            <!-- javascript: user and GPT response chats -->
+        </div>
+
+        <!-- Chat input group -->
+        <div class="simple-chatbot-chat-input-group" id="simple-chatbot-chat-input-group">
+            <button class="simple-chatbot-new-chat" id="simple-chatbot-new-chat">New chat</button>
+            <textarea id="simple-chatbot-chat-input"></textarea>
+            <input type="file" name="" id="simple-chatbot-fileInput" />
+            <!-- <button type="button" id="simple-chatbot-fileSelect">Upload file</button> -->
+            <button type="submit" id="simple-chatbot-chat-submit-button" class="simple-chatbot-chat-submit-button" disabled>Chat</button> <!-- Change this to "arrow.png" button -->
+        </div>
+    </div>
+
+    <script src="{% static 'videoAnalytics/app.js' %}"></script>
+
+{% endblock %}
+
