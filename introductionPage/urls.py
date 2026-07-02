@@ -2,7 +2,7 @@ from django.urls import path, include
 from . import views
 import django_eventstream 
 
-# app_name = "introductionPage"
+app_name = "introductionPage"
 
 urlpatterns = [
     path("", views.welcome, name="intro-welcome"),

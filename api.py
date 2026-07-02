@@ -94,6 +94,11 @@ async def generate_response(prompt: Prompt):
     
 # =========================================================================================================
 
+@api.post("/video/chat/first-upload")
+async def first_upload(text: str = Form(...), file: UploadFile = File(...), unique_id: str = Form(...)):
+    
+    pass
+
 @api.post("/test-upload")
 async def file_upload(text: str = Form(...), file: UploadFile = File(...), unique_id: str = Form(...)):
     content = await file.read()

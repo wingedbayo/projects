@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block stlyesheetLink %}
+{% block stylesheetLink %}
     <link rel="stylesheet" href="{% static 'simpleChatbot/style.css' %}">
 {% endblock %}
 
@@ -34,7 +34,7 @@
         <div class="simple-chatbot-chat-input-group" id="simple-chatbot-chat-input-group">
             <button class="simple-chatbot-new-chat" id="simple-chatbot-new-chat">New chat</button>
             <textarea id="simple-chatbot-chat-input"></textarea>
-            <input type="file" name="" id="simple-chatbot-fileInput" multiple>
+            <input type="file" name="" id="simple-chatbot-fileInput">
             <button type="button" id="simple-chatbot-fileSelect">Upload file</button>
             <button type="submit" id="simple-chatbot-chat-submit-button" class="simple-chatbot-chat-submit-button" disabled>Chat</button> <!-- Change this to "arrow.png" button -->
         </div>

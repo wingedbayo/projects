@@ -18,21 +18,31 @@
         </h3>
     </header>
 
-    <div class="simple-chatbot-chat-group" id="simple-chatbot-chat-group">
 
-        <!-- Chat window -->
-        <div class="simple-chatbot-chat-window" id="simple-chatbot-chat-window">
-            <!-- javascript: user and GPT response chats -->
+    <div id="chat-video-group" class="chat-video-group">
+        <!-- hidden until video is uploaded and chat is not empty -->
+
+        <div id="video-window" class="video-window">
+            <!-- video lives here, initially hidden, shows up when video is uploaded for analysis and chat is not empty -->
         </div>
 
-        <!-- Chat input group -->
-        <div class="simple-chatbot-chat-input-group" id="simple-chatbot-chat-input-group">
-            <button class="simple-chatbot-new-chat" id="simple-chatbot-new-chat">New chat</button>
-            <textarea id="simple-chatbot-chat-input"></textarea>
-            <input type="file" name="" id="simple-chatbot-fileInput" />
-            <!-- <button type="button" id="simple-chatbot-fileSelect">Upload file</button> -->
-            <button type="submit" id="simple-chatbot-chat-submit-button" class="simple-chatbot-chat-submit-button" disabled>Chat</button> <!-- Change this to "arrow.png" button -->
+        <div id="chat-group" class="chat-group">
+            <!-- user and GPT chats will live here -->
+
+            <div id="chat-window" class="chat-window">
+                <!-- javascript -->
+            </div>
+
+            <div id="chat-input-group" class="chat-input-group">
+                
+            </div>
         </div>
+    </div>
+    
+
+    <div id="chat-input-group" class="chat-input-group">
+        <!-- shown as a greeting, shrinks into chat-window-right when video is uploaded for analysis and chat is not empty -->
+
     </div>
 
     <script src="{% static 'videoAnalytics/app.js' %}"></script>

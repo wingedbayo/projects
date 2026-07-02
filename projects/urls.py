@@ -16,10 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-import django_eventstream
-from django_eventstream import send_event
+from django.shortcuts import redirect
 
+def redirect_view(request):
+    return redirect("/asyraf-dzulfiqar/intro/")
+    
 urlpatterns = [
+    path("", redirect_view, name="redirect"),
     path('asyraf-dzulfiqar/admin/', admin.site.urls),
     path("asyraf-dzulfiqar/intro/", include("introductionPage.urls")),
     path("asyraf-dzulfiqar/educationProject/", include("educationProject.urls")),
