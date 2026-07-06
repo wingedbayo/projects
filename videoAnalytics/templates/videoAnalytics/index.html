@@ -7,6 +7,11 @@
 {% endblock %}
 
 
+{% block stylesheetLink %}
+    <link rel="stylesheet" href="{% static 'videoAnalytics/style.css' %}">
+{% endblock %}
+
+
 {% block content %}
 
     <header class="va-header" id="va-header">
@@ -33,15 +38,20 @@
                 <!-- javascript -->
             </div>
 
-            <div id="chat-input-group" class="chat-input-group">
+            <!-- <div id="chat-input-group" class="chat-input-group">
                 
-            </div>
+            </div> -->
         </div>
     </div>
     
 
     <div id="chat-input-group" class="chat-input-group">
         <!-- shown as a greeting, shrinks into chat-window-right when video is uploaded for analysis and chat is not empty -->
+
+        <textarea name="" id="chat-user-input" class="chat-user-input" placeholder="Enter prompt"></textarea>
+        <input type="file" name="" id="fileInput">
+        <button class="file-button" id="file-button">Upload file</button>
+        <button type="submit" id="chat-submit" class="chat-submit">Chat</button>
 
     </div>
 

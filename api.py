@@ -5,7 +5,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
-from langchain.messages import SystemMessage, HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from dotenv import load_dotenv
@@ -25,7 +24,7 @@ llm = ChatOpenAI(
 
 openai_agent = create_agent(
     model="openai:gpt-5.4-mini",
-    checkpointer=InMemorySaver()
+    checkpointer=InMemorySaver(),
 )
 
 origins = [
@@ -94,20 +93,7 @@ async def generate_response(prompt: Prompt):
     
 # =========================================================================================================
 
-@api.post("/video/chat/first-upload")
+@api.post("/video/chat/first-upload", response_class=StreamingResponse)
 async def first_upload(text: str = Form(...), file: UploadFile = File(...), unique_id: str = Form(...)):
-    
     pass
-
-@api.post("/test-upload")
-async def file_upload(text: str = Form(...), file: UploadFile = File(...), unique_id: str = Form(...)):
-    content = await file.read()
-    filename = file.filename
-    
-    with open(f"videoAnalytics/static/videoAnalytics/videos/{filename}", "wb") as f:
-        f.write(content)
-        full_file_path = f"videoAnalytics/static/videoAnalytics/videos/{filename}"
-        
-    print(text)
-    print(unique_id)
-    print(full_file_path)
+   
