@@ -21,7 +21,7 @@ async function receive_gpt_stream_response() {
 
     // Server comms
     let full_response = "";
-    const fastapi_url = "http://127.0.0.1:8080/chat/stream/";
+    const fastapi_url = "http://127.0.0.1:9000/chat/stream/";
     const response = await fetch(
         fastapi_url,
         {
@@ -86,7 +86,7 @@ fileButton.addEventListener("click", (e) => {
 });
 
 // ========================================================================================
-// New chat thread
+// New chat thread (need to tell the backend to store the conversation history and reset frontend)
 const new_chat_button = document.getElementById("simple-chatbot-new-chat");
 new_chat_button.addEventListener("click", () => {
     chat_uuid = crypto.randomUUID();

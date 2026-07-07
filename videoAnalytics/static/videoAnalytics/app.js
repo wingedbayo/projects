@@ -11,7 +11,7 @@ async function send_binary_data() {
     formData.append("unique_id", uuid);
 
     
-
+    let full_text = "";
     const response = await fetch(
         fastapi_url_first_upload,
         {
@@ -28,20 +28,22 @@ async function send_binary_data() {
             return;
         }
         
-        let full_text = "";
+        
         const backend_response = new TextDecoder().decode(value);
 
         if (backend_response === "File uploaded!") {
             const video_window = document.getElementById("video-window");
             video_window.innerHTML = `<video controls width='250'><source src='/static/videoAnalytics/videos/${filename}' type='video/mp4' /></video>`;
-        } else {
-            const chat_window = document.getElementById("chat-window");
-            const chat_response = document.createElement("p");
-            full_text += backend_response;
-            chat_response.innerHTML = marked.parse(full_text);
-            let dom_sanitizing = DOMPurify.sanitize(chat_response);
-            chat_window.append(chat_response);
-            chat_window.scrollTop = chat_window.scrollHeight;
+        } 
+        else {
+            console.log(backend_response);
+            // const chat_window = document.getElementById("chat-window");
+            // const chat_response = document.createElement("p");
+            // full_text += backend_response;
+            // chat_response.innerHTML = marked.parse(full_text);
+            // let dom_sanitizing = DOMPurify.sanitize(chat_response);
+            // chat_window.append(chat_response);
+            // chat_window.scrollTop = chat_window.scrollHeight;
         }
     }
 
@@ -52,7 +54,7 @@ const file_button = document.getElementById("file-button");
 const file_data = document.getElementById("fileInput");
 const submit_button = document.getElementById("chat-submit");
 
-const fastapi_url_first_upload = "http://127.0.0.1:8080/video/chat/first-upload";
+const fastapi_url_first_upload = "http://127.0.0.1:9000/video/chat/first-upload";
 let uuid = crypto.randomUUID();
 
 submit_button.addEventListener("click", send_binary_data);

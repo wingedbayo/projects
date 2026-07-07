@@ -8,6 +8,7 @@ from langchain.messages import SystemMessage, HumanMessage
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
 import base64
+from google import genai
 
 from dotenv import load_dotenv
 import os
@@ -29,10 +30,13 @@ openai_agent = create_agent(
     checkpointer=InMemorySaver(),
 )
 
-gemini_agent = create_agent(
-    model="google_genai:gemini-3.5-flash",
-    checkpointer=InMemorySaver()
-)
+# gemini_agent = create_agent(
+#     model="google_genai:gemini-3.5-flash",
+#     checkpointer=InMemorySaver()
+# )
+gemini = genai.Client()
+gemini_interaction_id = []
+gemini_environment_id = []
 
 origins = [
     "http://127.0.0.1:8000"
@@ -62,7 +66,7 @@ async def generate_response(prompt: Prompt):
     if unique_id is None:
     # ===============    Normal chat (ChatOpenAI)    ===============
         messages = [
-            SystemMessage("Return all responses in markdown format."),
+            SystemMessage("Return all responses in markdown format. Only use markdown backticks for coding responses."),
             HumanMessage(user_prompt),
         ]
         
@@ -82,7 +86,7 @@ async def generate_response(prompt: Prompt):
             "messages": [
                 {
                     "role": "system",
-                    "content": "Return all responses in markdown."
+                    "content": "Return all responses in markdown. Only use markdown backticks for coding responses."
                 },
                 {
                     "role": "user",
@@ -102,7 +106,7 @@ async def generate_response(prompt: Prompt):
     
 # =========================================================================================================
 
-@api.post("/video/chat/first-upload", response_class=StreamingResponse)
+@api.post("/video/chat/first-upload")
 async def first_upload(text: str = Form(...), file: UploadFile = File(...), unique_id: str = Form(...)):
 
     filename = file.filename
@@ -114,36 +118,64 @@ async def first_upload(text: str = Form(...), file: UploadFile = File(...), uniq
         f.write(content)
     
     yield "File uploaded!"
-    
-    messages = {
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "text", 
-                        "text": text
-                    },
-                    {
-                        "type": "video",
-                        "base64": base64_content,
-                        "mime_type": "video/mp4"
-                    }
-                ]
-            }
-        ]
-    }
-    
-    config = {
-        "configurable": {
-            "thread_id": unique_id
+
+    # messages = {
+    #     "messages": [
+    #         {
+    #             "role": "user",
+    #             "content": [
+    #                 {
+    #                     "type": "text", 
+    #                     "text": text
+    #                 },
+    #                 {
+    #                     "type": "video",
+    #                     "base64": base64_content,
+    #                     "mime_type": "video/mp4"
+    #                 }
+    #             ]
+    #         }
+    #     ]
+    # }
+
+    messages = [
+        {
+            "type": "text",
+            "text": text
+        },
+        {
+            "type": "video",
+            "data": base64_content,
+            "mime_type": "video/mp4"
         }
-    }
+    ]
+
+    stream = gemini.interactions.create(
+        agent="antigravity-preview-05-2026",
+        input=messages,
+        environment="remote",
+        stream=True
+    )
     
-    stream = gemini_agent.stream_events(messages, config=config, version="v3")
+    print(f"Interaction ID: {stream.id}")
+    print(f"Environment ID: {stream.environment_id}")
     
-    for message in stream.messages:
-        for delta in message.text:
-            print(delta, end="", flush=True)
-            yield delta
+    for event in stream:
+        if event.event_type == "step.delta":
+            if event.delta.type == "text":
+                print(event.delta.text, end="", flush=True)
+    
+    
+    # config = {
+    #     "configurable": {
+    #         "thread_id": unique_id
+    #     }
+    # }
+    
+    # stream = gemini_agent.stream_events(messages, config=config, version="v3")
+    
+    # for message in stream.messages:
+    #     for delta in message.text:
+    #         print(delta, end="", flush=True)
+    #         yield delta
    

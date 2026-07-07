@@ -13,7 +13,7 @@ async function sse_tryout() {
 
     // Server comms
     let full_response = "";
-    const fastapi_url = "http://127.0.0.1:8080/chat/stream/";
+    const fastapi_url = "http://127.0.0.1:9000/chat/stream/";
     const response = await fetch(
         fastapi_url,
         {

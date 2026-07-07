@@ -76,8 +76,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'projects.wsgi.application'
-# ASGI_APPLICATION = "projects.asgi.application"
+# WSGI_APPLICATION = 'projects.wsgi.application'
+ASGI_APPLICATION = "projects.asgi.application"
 
 
 # Database
