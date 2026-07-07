@@ -50,12 +50,12 @@
 
         <textarea name="" id="chat-user-input" class="chat-user-input" placeholder="Enter prompt"></textarea>
         <input type="file" name="" id="fileInput">
-        <button class="file-button" id="file-button">Upload file</button>
-        <button type="submit" id="chat-submit" class="chat-submit">Chat</button>
+        <button class="file-button" id="file-button" required>Upload file</button>
+        <button type="submit" id="chat-submit" class="chat-submit" disabled>Chat</button>
 
     </div>
 
-    <script src="{% static 'videoAnalytics/app.js' %}"></script>
+    <script type="module" src="{% static 'videoAnalytics/app.js' %}"></script>
 
 {% endblock %}
 
