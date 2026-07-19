@@ -1,14 +1,15 @@
 from fastapi import FastAPI, UploadFile, File, Form
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from pydantic import BaseModel
 from langchain_openai import ChatOpenAI
-from langchain.messages import SystemMessage, HumanMessage
+from langchain.messages import SystemMessage, HumanMessage, AIMessage
 from langchain.agents import create_agent
 from langgraph.checkpoint.memory import InMemorySaver
 import base64
 from google import genai
+import asyncio
 
 from dotenv import load_dotenv
 import os
@@ -17,7 +18,7 @@ load_dotenv()
 os.environ["OPENAI_API_KEY"] = os.getenv("OPENAI_API_KEY")
 
 llm = ChatOpenAI(
-    model="gpt-5.4-mini",
+    model="gpt-5.4-nano-2026-03-17",
     streaming=True,
     reasoning={
         "effort": "medium",
@@ -26,17 +27,9 @@ llm = ChatOpenAI(
 )
 
 openai_agent = create_agent(
-    model="openai:gpt-5.4-mini",
+    model="openai:gpt-5.4-nano-2026-03-17",
     checkpointer=InMemorySaver(),
 )
-
-# gemini_agent = create_agent(
-#     model="google_genai:gemini-3.5-flash",
-#     checkpointer=InMemorySaver()
-# )
-gemini = genai.Client()
-gemini_interaction_id = []
-gemini_environment_id = []
 
 origins = [
     "http://127.0.0.1:8000"
@@ -54,7 +47,7 @@ api.add_middleware(
 
 # =========================================================================================================
 class Prompt(BaseModel):
-    prompt: str
+    prompt: str | None = None
     unique_id: str | None = None
     # chat_type: str (agentic or normal)
 
@@ -75,7 +68,7 @@ async def generate_response(prompt: Prompt):
             yield chunk.text
     
     # ===============    Agent chat (create_agent)    ===============
-    else:
+    elif unique_id is not None:
         config = {
             "configurable": {
                 "thread_id": unique_id,
@@ -102,6 +95,42 @@ async def generate_response(prompt: Prompt):
                 for token in item.text:
                     print(token, end="", flush=True)
                     yield token
+      
+                
+# =========================================================================================================
+class ChatHistoryUUID(BaseModel):
+    unique_id: str
+    
+@api.post("/chat/access-history")
+async def get_history(unique_id: ChatHistoryUUID):
+    config = {
+        "configurable": {
+            "thread_id": unique_id.unique_id
+        }
+    }
+    
+    human_messages = []
+    ai_messages = []
+    
+    history = openai_agent.get_state(config=config)
+    
+    try:
+        for message in history.values["messages"]:
+            if isinstance(message, HumanMessage):
+                human_messages.append(message.content)
+            
+            elif isinstance(message, AIMessage):
+                ai_messages.append(message.content[0]["text"])
+            
+        data = {
+            "human": human_messages,
+            "ai": ai_messages
+        }
+        return JSONResponse(data)
+    
+    except KeyError:
+        pass
+    
     
     
 # =========================================================================================================
@@ -114,68 +143,10 @@ async def first_upload(text: str = Form(...), file: UploadFile = File(...), uniq
     print("Uploading file...")
     with open(f"videoAnalytics/static/videoAnalytics/videos/{filename}", "wb") as f:
         content = await file.read()
-        base64_content = base64.b64encode(content).decode()
+        # base64_content = base64.b64encode(content).decode()
         f.write(content)
     
     yield "File uploaded!"
-
-    # messages = {
-    #     "messages": [
-    #         {
-    #             "role": "user",
-    #             "content": [
-    #                 {
-    #                     "type": "text", 
-    #                     "text": text
-    #                 },
-    #                 {
-    #                     "type": "video",
-    #                     "base64": base64_content,
-    #                     "mime_type": "video/mp4"
-    #                 }
-    #             ]
-    #         }
-    #     ]
-    # }
-
-    messages = [
-        {
-            "type": "text",
-            "text": text
-        },
-        {
-            "type": "video",
-            "data": base64_content,
-            "mime_type": "video/mp4"
-        }
-    ]
-
-    stream = gemini.interactions.create(
-        agent="antigravity-preview-05-2026",
-        input=messages,
-        environment="remote",
-        stream=True
-    )
-    
-    print(f"Interaction ID: {stream.id}")
-    print(f"Environment ID: {stream.environment_id}")
-    
-    for event in stream:
-        if event.event_type == "step.delta":
-            if event.delta.type == "text":
-                print(event.delta.text, end="", flush=True)
     
     
-    # config = {
-    #     "configurable": {
-    #         "thread_id": unique_id
-    #     }
-    # }
-    
-    # stream = gemini_agent.stream_events(messages, config=config, version="v3")
-    
-    # for message in stream.messages:
-    #     for delta in message.text:
-    #         print(delta, end="", flush=True)
-    #         yield delta
    

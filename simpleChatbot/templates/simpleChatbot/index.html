@@ -2,44 +2,286 @@
 {% load static %}
 
 {% block stylesheetLink %}
-    <link rel="stylesheet" href="{% static 'simpleChatbot/style.css' %}">
+<link rel="stylesheet" href="{% static 'simpleChatbot/style.css' %}">
 {% endblock %}
 
 {% block title %}
-    Simple Chatbot Demo
+Simple Chatbot Demo
 {% endblock %}
 
 
 {% block content %}
-
-    <header id="simple-chatbot-header" class="simple-chatbot-header" style="display: block;">
-        <h1 class="simple-chatbot-title">Welcome to my Chatbot project!</h1>
-        <h3 class="simple-chatbot-subtitle" id="simple-chatbot-subtitle">
-            This chatbot illustrates the use of short-term and long-term memories, maintaining context in chat per thread, and storing chat in history.
-        </h3>
-    </header>
-
+<nav>
+    <span id="burger"></span>
     <div class="simple-chatbot-sidebar" id="simple-chatbot-sidebar">
         <!-- javascript: chat history -->
+        {% for history in histories %}
+        <button type="button" value="{{ history.chat_uuid }}" id="reference-chat-history">{{ history.chat_title }}</button>
+            <!-- <input type="button" id="reference-chat-history" value="{{ history.chat_uuid }}"> -->
+        {% endfor %}
     </div>
+</nav>
+
+<header id="simple-chatbot-header" class="simple-chatbot-header" style="display: block;">
+    <h1 class="simple-chatbot-title">Welcome to my Chatbot project!</h1>
+    <h3 class="simple-chatbot-subtitle" id="simple-chatbot-subtitle">
+        This chatbot illustrates the use of short-term and long-term memories, maintaining context in chat per thread,
+        and storing chat in history.
+    </h3>
+</header>
+
+
+
+<div class="simple-chatbot-chat-group" id="simple-chatbot-chat-group">
+
+    <!-- Chat window -->
+    <div class="simple-chatbot-chat-window" id="simple-chatbot-chat-window">
+        <!-- javascript: user and GPT response chats -->
+    </div>
+
+    <!-- Chat input group -->
+    <div class="simple-chatbot-chat-input-group" id="simple-chatbot-chat-input-group">
+        <button class="simple-chatbot-new-chat" id="simple-chatbot-new-chat" disabled>New chat</button>
+        <textarea id="simple-chatbot-chat-input"></textarea>
+        <input type="file" name="" id="simple-chatbot-fileInput">
+        <button type="button" id="simple-chatbot-fileSelect">Upload file</button>
+        <button type="submit" id="simple-chatbot-chat-submit-button" class="simple-chatbot-chat-submit-button" disabled>Chat</button> <!-- Change this to "arrow.png" button -->
+    </div>
+</div>
+
+{% csrf_token %}
+
+<!-- Need to try to clean up the JavaScript tag -->
+<script type="module">
     
-    <div class="simple-chatbot-chat-group" id="simple-chatbot-chat-group">
+    import { marked } from "https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js";
+    // import Cookies from "https://cdn.jsdeliver.net/npm/js-cookie@3.0.8/dist/js.cookie";
 
-        <!-- Chat window -->
-        <div class="simple-chatbot-chat-window" id="simple-chatbot-chat-window">
-            <!-- javascript: user and GPT response chats -->
-        </div>
+    async function receive_gpt_stream_response() {
+        const user_query = document.getElementById("simple-chatbot-chat-input").value;
+        const chat_window = document.getElementById("simple-chatbot-chat-window");
+        const user_chat = document.createElement("p");
+        const header = document.getElementById("simple-chatbot-header");
+        user_chat.classList.add("simple-chatbot-user-chat");
+        user_chat.textContent = user_query;
+        chat_window.append(user_chat);
+        document.getElementById("simple-chatbot-chat-input").value = "";
+        const chat_response = document.createElement("p");
+        chat_response.classList.add("simple-chatbot-chat-response");
+        const new_chat_button = document.getElementById("simple-chatbot-new-chat");
 
-        <!-- Chat input group -->
-        <div class="simple-chatbot-chat-input-group" id="simple-chatbot-chat-input-group">
-            <button class="simple-chatbot-new-chat" id="simple-chatbot-new-chat">New chat</button>
-            <textarea id="simple-chatbot-chat-input"></textarea>
-            <input type="file" name="" id="simple-chatbot-fileInput">
-            <button type="button" id="simple-chatbot-fileSelect">Upload file</button>
-            <button type="submit" id="simple-chatbot-chat-submit-button" class="simple-chatbot-chat-submit-button" disabled>Chat</button> <!-- Change this to "arrow.png" button -->
-        </div>
-    </div>
+        if (chat_window.childElementCount > 0) {
+            header.style.display = "none";
+        }
 
-    <script type="module" src="{% static 'simpleChatbot/app.js' %}"></script>
+        if (chat_uuid_global === null) {
+            chat_uuid_global = crypto.randomUUID();
+        } else {
+            console.log(chat_uuid_global);
+        }
+
+        // Server comms
+        let full_response = "";
+        let chat_response_div = 0;
+        let chat_user_div = 0;
+        
+        const fastapi_url = "http://127.0.0.1:8080/chat/stream/";
+        const response = await fetch(
+            fastapi_url,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ prompt: user_query, unique_id: chat_uuid_global })
+            }
+        )
+    
+        const reader = response.body.getReader();
+        while (true) {
+            const { done, value } = await reader.read();
+
+            if (done) {
+
+                // If chat UUID does not exist in the history window, perform the saving
+                if (!arr.includes(chat_uuid_global)){
+
+                    const save_chat_url = "{% url 'simpleChatbot:save-chat' %}"
+                    const csrftoken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+                    fetch(
+                        save_chat_url,
+                        {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": csrftoken
+                            },
+                            mode: "same-origin",
+                            body: JSON.stringify({ chat_uuid: chat_uuid_global })
+                        }
+                    )
+                    .then((response) => {
+                        const chat_history_button = document.createElement("input");
+                        chat_history_button.setAttribute("type", "button");
+                        chat_history_button.setAttribute("id", "reference-chat-history");
+                        chat_history_button.value = chat_uuid_global;
+
+                        const chat_history_window = document.getElementById("simple-chatbot-sidebar");
+                        chat_history_window.append(chat_history_button);
+                    })
+
+                    arr.push(chat_uuid_global);
+                }
+
+                if (chat_window.childNodes.length >= 2) {
+                    new_chat_button.disabled = false
+                }
+                return;
+            }
+
+            // Display chat comms
+            const decoded_value = new TextDecoder().decode(value);
+            full_response += decoded_value;
+            chat_response.innerHTML = marked.parse(full_response);
+            let dom_sanitizing = DOMPurify.sanitize(chat_response);
+            chat_window.append(chat_response);
+            chat_window.scrollTop = chat_window.scrollHeight;
+        }
+
+    }
+
+    const button = document.getElementById("simple-chatbot-chat-submit-button");
+    let chat_uuid_global = null;
+    const user_input = document.getElementById("simple-chatbot-chat-input");
+    const chat_window = document.getElementById("simple-chatbot-chat-window");
+    // console.log(`Current chat UUID: ${chat_uuid_global}`);
+
+    button.addEventListener("click", receive_gpt_stream_response);
+
+    user_input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            button.click();
+            chat_window.scrollTop = chat_window.scrollHeight;
+        }
+    });
+
+    user_input.addEventListener("keyup", () => {
+        if (user_input.value.length === 0) {
+            button.disabled = true;
+        } else {
+            button.disabled = false;
+        }
+    });
+
+
+
+    // ========================================================================================
+    // Upload file button
+    const fileInput = document.getElementById("simple-chatbot-fileInput");
+    const fileButton = document.getElementById("simple-chatbot-fileSelect");
+
+    fileButton.addEventListener("click", (e) => {
+        if (fileInput) {
+            fileInput.click();
+        }
+    });
+
+    // ========================================================================================
+    // New chat button
+    const new_chat_button = document.getElementById("simple-chatbot-new-chat");
+
+    new_chat_button.addEventListener("click", () => {
+        const csrftoken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+        const save_chat_url = "{% url 'simpleChatbot:save-chat' %}";
+
+        const request = new Request(
+            save_chat_url,
+            {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrftoken
+                },
+                mode: "same-origin",
+                body: JSON.stringify({ chat_uuid: chat_uuid_global })
+            }
+        );
+        
+        if (arr.includes(chat_uuid_global)){
+            window.location.href = window.location.href;
+        } else {
+            fetch(request)
+            .then((response) => {
+                window.location.href = window.location.href;
+            });
+        }
+    });
+
+    // ========================================================================================
+    // Get chat history
+    const chat_history_button = document.getElementById("simple-chatbot-sidebar").children;
+
+    const arr = Array.from(chat_history_button);
+    for (let i = 0; i < arr.length; i++) {
+        arr[i] = arr[i].value;
+    }
+
+    for (const element of chat_history_button) {
+        element.addEventListener("click", () => {
+            const chat_uuid = element.value;
+            const chat_history_url = "http://127.0.0.1:8080/chat/access-history";
+            fetch(
+                chat_history_url,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify( {unique_id: chat_uuid} )
+                }
+            )
+            .then((response) => {
+                chat_uuid_global = chat_uuid;
+                return response.json()
+            })
+            .then((data) => {
+                if (data === null) {
+                    return;
+                }
+
+                // 1. Clear current chat window
+                if (chat_window.innerHTML) {
+                    chat_window.innerHTML = "";
+                }
+                
+                // 2. Display human and AI messages
+                const human = data.human;
+                const ai = data.ai;
+
+                for (let i = 0; i < human.length; i++) {
+                    const human_chat = document.createElement("p");
+                    human_chat.textContent = human[i];
+                    chat_window.append(human_chat);
+
+                    const ai_chat = document.createElement("p");
+                    ai_chat.innerHTML = marked.parse(ai[i]);
+                    chat_window.append(ai_chat);
+                }
+
+                // 3. hide the welcome message
+                const header = document.getElementById("simple-chatbot-header");
+
+                if (chat_window.childElementCount > 0) {
+                    header.style.display = "none";
+                }
+
+                // 4. Enable New Chat button
+                if (chat_window.childNodes.length >= 2) {
+                    new_chat_button.disabled = false;
+                }
+            })
+        });
+    }
+</script>
 
 {% endblock %}

@@ -54,7 +54,7 @@ const file_button = document.getElementById("file-button");
 const file_data = document.getElementById("fileInput");
 const submit_button = document.getElementById("chat-submit");
 
-const fastapi_url_first_upload = "http://127.0.0.1:9000/video/chat/first-upload";
+const fastapi_url_first_upload = "http://127.0.0.1:8080/video/chat/first-upload";
 let uuid = crypto.randomUUID();
 
 submit_button.addEventListener("click", send_binary_data);
